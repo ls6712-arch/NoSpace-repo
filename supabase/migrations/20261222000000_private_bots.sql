@@ -31,13 +31,13 @@ create index bot_moments_bot_idx on public.bot_moments (bot_slug);
 alter table public.bots enable row level security;
 revoke all on public.bots from anon, authenticated;
 grant select on public.bots to authenticated;
-create policy "admins read bots" on public.bots for select to authenticated using ((select public.is_admin((select auth.uid()))));
+create policy "admins read bots" on public.bots for select to authenticated using ((select private.is_admin((select auth.uid()))));
 create policy "members only" on public.bots as restrictive for all to authenticated using ((select private.is_member())) with check ((select private.is_member()));
 
 alter table public.bot_moments enable row level security;
 revoke all on public.bot_moments from anon, authenticated;
 grant select on public.bot_moments to authenticated;
-create policy "admins read bot_moments" on public.bot_moments for select to authenticated using ((select public.is_admin((select auth.uid()))) and bot_moments.posted_at <= now());
+create policy "admins read bot_moments" on public.bot_moments for select to authenticated using ((select private.is_admin((select auth.uid()))) and bot_moments.posted_at <= now());
 create policy "members only" on public.bot_moments as restrictive for all to authenticated using ((select private.is_member())) with check ((select private.is_member()));
 
 insert into public.bots (slug, name, age, learning, about, opinion, sort) values
