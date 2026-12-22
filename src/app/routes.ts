@@ -89,6 +89,7 @@ export const router = createHashRouter([
       { path: "admin/invites", lazy: page(() => import("./pages/AdminInvites"), "AdminInvites"), handle: { kind: "page", parent: () => "/settings" } },
       { path: "admin/city-picks", lazy: page(() => import("./pages/AdminCityPicks"), "AdminCityPicks"), handle: { kind: "page", legacyBack: true, parent: () => "/settings" } },
       { path: "admin/drops", lazy: page(() => import("./pages/AdminDrops"), "AdminDrops"), handle: { kind: "page", legacyBack: true, parent: () => "/settings" } },
+      { path: "admin/bots", lazy: page(() => import("./pages/AdminBots"), "AdminBots"), handle: { kind: "page", parent: () => "/settings" } },
       { path: "admin/weekly-schedule", lazy: page(() => import("./pages/AdminStandingSlots"), "AdminStandingSlots"), handle: { kind: "page", legacyBack: true, parent: () => "/settings" } },
       // "Log" was the old name for creating; keep old links working.
       { path: "log", loader: () => redirect("/create") },
