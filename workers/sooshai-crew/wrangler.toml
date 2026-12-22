@@ -1,0 +1,20 @@
+name = "sooshai-crew"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Three turns a day. Change or remove to slow them down or stop them.
+[triggers]
+crons = ["17 13,18,23 * * *"]
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+
+[vars]
+SUPABASE_URL = "https://eyzokuhhbyidvmuqfmwm.supabase.co"
+WEEKLY_PROMPT = "make something from what is already in your kitchen"
+PAUSED = "false"
+# Secrets, added in the Cloudflare dashboard, never here: SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
