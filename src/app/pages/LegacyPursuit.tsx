@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight, Check, Lock, Moon, PenLine, Play, Plus, Share2, Target, Wind } from "lucide-react";
+import { ArrowRight, Check, Lock, Moon, PenLine, Play, Plus, Share2, Target, Wind } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 import { PursuitShareDialog } from "../components/PursuitShareDialog";
@@ -32,8 +32,8 @@ import { fetchPursuitById, mirrorPursuit, SharedPursuit } from "../lib/pursuitsR
 import { usePrivateLogs } from "../context/PrivateLogsContext";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { Button } from "../components/ui/button";
-import { MomentCard, MOMENT_GRID } from "../components/MomentCard";
-import { MomentDetail } from "../components/MomentDetail";
+import { Moment, MOMENT_LIST } from "../components/moment/Moment";
+import { MomentDetail } from "../components/moment/MomentDetail";
 import { GoalDialog } from "../components/GoalDialog";
 import { GoalProgressTap } from "../components/GoalProgressTap";
 import { EndingDialog } from "../components/EndingDialog";
@@ -357,13 +357,8 @@ export function Pursuit() {
   return (
     <div className="min-h-viewport bg-surface pb-44 desk:pb-24">
       <div className="mx-auto w-full max-w-[calc(680px+2rem)] tab:max-w-[calc(680px+3rem)] desk:max-w-[calc(680px+4rem)] px-4 tab:px-6 desk:px-8 pt-8">
-        <Link
-          to={owner ? "/my-space" : "/discover"}
-          className="mb-6 inline-flex items-center gap-1.5 text-small text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          Back
-        </Link>
+        {/* Back is the shell's chevron; this row keeps its height. */}
+        <div className="mb-6 h-5" aria-hidden="true" />
 
         <div className="mb-2 flex items-center gap-2.5">
           <Avatar className="size-7">
@@ -625,14 +620,14 @@ export function Pursuit() {
             {months.map((month) => (
               <section key={month.key}>
                 <MonthHeader label={month.label} moments={month.moments} />
-                <div className={MOMENT_GRID}>
+                <div className={MOMENT_LIST}>
                   {month.moments.map((m) => {
                     const measure = ownProject && hasMeasure(ownProject) ? ownProject.measure : undefined;
                     const amount = amountByKey.get(m.key);
                     return (
                       <div key={m.key}>
                         {m.post ? (
-                          <MomentCard post={m.post} surface="pursuit" size="standard" onOpen={() => setOpenPost(m.post!)} />
+                          <Moment post={m.post} onOpen={setOpenPost} />
                         ) : (
                           <PrivateMomentCard moment={m} />
                         )}

@@ -19,12 +19,12 @@
     "join_waitlist",
     "list_event_teasers",
     "pursuit_invite_preview",
-    "pursuit_person_name",
     "resolve_profile_handle",
     "save_notification_body",
     "space_host_count",
     "space_moment_count_30d",
-    "you_inspired_this_month"
+    "you_inspired_this_month",
+    "drop_summary"
   ],
   "rpc_guest": [
     "corner_activity_30d",
@@ -39,11 +39,11 @@
     "list_event_teasers",
     "my_access",
     "pursuit_invite_preview",
-    "pursuit_person_name",
     "record_stubby_feedback",
     "resolve_profile_handle",
     "space_host_count",
-    "space_moment_count_30d"
+    "space_moment_count_30d",
+    "drop_summary"
   ],
   "rpc_account": [
     "get_calendar_pursuit_sessions",
@@ -119,8 +119,12 @@
     "thoughts"
   ],
   "invoker_exempt_views": [],
-  "buckets": ["message-media", "moment-media", "post-media"],
+  "buckets": ["corner-chat", "message-media", "moment-media", "post-media"],
   "edgeFunctions": {
+    "purge-corner-chat": {
+      "auth": "token",
+      "why": "Called by pg_cron once a day with no input and no sign-in. It only removes audit copies of removed Corner chat messages that are already past 30 days, with their photos, so an early or repeated call does nothing."
+    },
     "calendar-feed": {
       "auth": "token",
       "why": "A calendar app can't send a JWT: a 43-character feed token is the key, and only its owner (a member or a Stubby account, never a guest) can make one through set_calendar_feed_token."

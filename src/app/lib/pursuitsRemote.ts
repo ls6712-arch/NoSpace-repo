@@ -223,6 +223,40 @@ export async function attachPostToPursuit(postId: number | string, pursuitId: st
   }
 }
 
+/**
+ * Saves a Pursuit that is finished from its first write and links its one Moment to it, in that order
+ * (posts.pursuit_id references pursuits, so the Pursuit has to exist first). The Pursuit is inserted with
+ * finished_at already set: it is never an open row, and the Finisher Stub trigger, which only runs when
+ * finished_at changes on an existing row, does not run. Best effort, like every mirror here.
+ */
+export async function mirrorFinishedPursuitWithMoment(userId: string, project: Project, postId: number | string) {
+  if (!supabase || !project.finishedAt) return;
+  await mirrorPursuit(userId, project);
+  try {
+    // The mark that lets corner_wall show this Moment as finished to everyone who can see the Moment, when
+    // the Pursuit itself is not shared (20261128000000_corner_wall_from_moment.sql). A write of its own, like
+    // the other later columns in mirrorPursuit: if the column is not there yet, only this write fails.
+    await supabase.from("pursuits").update({ from_moment: true }).eq("id", project.id);
+  } catch {
+    // Best effort: without the mark the Pursuit's owner still sees it finished.
+  }
+  try {
+    await supabase.from("posts").update({ pursuit_id: project.id }).eq("id", postId);
+  } catch {
+    // Best effort: the local journal already links the two.
+  }
+}
+
+/** Removes a Pursuit's row (its owner only, by RLS). posts.pursuit_id is set to null by the database. Best effort. */
+export async function deleteRemotePursuit(pursuitId: string) {
+  if (!supabase) return;
+  try {
+    await supabase.from("pursuits").delete().eq("id", pursuitId);
+  } catch {
+    // Best effort.
+  }
+}
+
 /** One Pursuit by id, for its own page — visible per the table's RLS (the
  * owner always, anyone else only when it's marked shared). Returns null
  * rather than throwing when it doesn't exist, isn't shared, or Supabase

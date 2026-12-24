@@ -222,7 +222,9 @@ export function CornersHome() {
   return (
     <div className="min-h-viewport pb-24">
       {/* Discover's tabs, with Corners selected: /corners is the Corners tab of Discover. */}
-      <div className={`${PAGE_X} pt-2 desk:pt-6`}>
+      <div className={`${PAGE_X} pt-2`}>
+        {/* The row the shell's back chevron sits in, as on every pushed page. */}
+        <div className="h-6" aria-hidden="true" />
         <DiscoverTabsBar />
       </div>
       {/* The billboard runs edge to edge. The space is held while the week's events load, so nothing jumps. */}
@@ -272,7 +274,7 @@ export function CornersHome() {
             </div>
             <ul className="grid grid-cols-2 gap-3 tab:grid-cols-3 tab:gap-4 desk:grid-cols-4">
               {shown.map((c) => (
-                <CornerCard key={cornerKey(c)} corner={c} subline={cornerSubline(c, live?.get(cornerKey(c)))} fluid />
+                <CornerCard key={cornerKey(c)} corner={c} still subline={cornerSubline(c, live?.get(cornerKey(c)))} fluid />
               ))}
             </ul>
           </section>
@@ -286,7 +288,7 @@ export function CornersHome() {
               </h2>
               <HorizontalRow name="corners.row.week" label="Happening this week" contentKey={week.map(cornerKey).join(",")}>
                 {week.map((c) => (
-                  <CornerCard key={cornerKey(c)} corner={c} subline={cornerSubline(c, live?.get(cornerKey(c)))} />
+                  <CornerCard key={cornerKey(c)} corner={c} still subline={cornerSubline(c, live?.get(cornerKey(c)))} />
                 ))}
               </HorizontalRow>
             </section>
@@ -305,7 +307,7 @@ export function CornersHome() {
               </div>
               <HorizontalRow name={`corners.row.${cat.slug}`} label={cat.name} contentKey={corners.map(cornerKey).join(",")}>
                 {corners.map((c) => (
-                  <CornerCard key={cornerKey(c)} corner={c} subline={cornerSubline(c, live?.get(cornerKey(c)))} />
+                  <CornerCard key={cornerKey(c)} corner={c} still subline={cornerSubline(c, live?.get(cornerKey(c)))} />
                 ))}
               </HorizontalRow>
             </section>

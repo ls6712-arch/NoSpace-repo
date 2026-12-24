@@ -1,8 +1,18 @@
 import { useState } from "react";
+import { TimeGrid } from "../../components/calendar/TimeGrid";
+import { loadFilters } from "../../lib/calendarView";
+import { noopHandlers, sampleWeek } from "./sampleWeek";
+
+const ALL_FILTERS = loadFilters("week");
+import { notify } from "../../components/ui/toaster";
+import { announceChange } from "../../lib/undo";
 import { motion } from "motion/react";
 import { Flame, Plus, Minus } from "lucide-react";
 import { StubArt } from "../../components/stub/StubArt";
 import { StubReveal } from "../../components/stub/StubReveal";
+import { DropCard } from "../../components/drop/DropCard";
+import type { Drop, MyDrop } from "../../lib/drops";
+import { shareStub } from "../../lib/stubShareImage";
 import { KIND_LABEL, type StubFace } from "../../lib/stubFace";
 import { Ticket } from "../../components/stub/Ticket";
 import { AvatarStack } from "../../components/ui/AvatarStack";
@@ -17,7 +27,6 @@ import { Reveal } from "../../components/common/Reveal";
 import { GroupRows } from "../../components/pursuit/GroupRows";
 import { NextTogetherCard } from "../../components/pursuit/NextTogetherCard";
 import { MakeItAPursuitSheet } from "../../components/pursuit/MakeItAPursuitSheet";
-import { Confetti } from "../../components/pursuit/Confetti";
 import type { Measure, PursuitMember, ProgressEntry } from "../../lib/journal";
 import { plural } from "../../lib/plural";
 import { haptic, pop, shared } from "../../lib/motionTokens";
@@ -111,6 +120,23 @@ const STUB_FACES: StubFace[] = [
   { kind: "drop", title: "Sunrise week", cornerName: "Running", color: "var(--cat-pink)", day: "Nov 7", goal: 5, edition: 42, editionsTotal: 318 },
 ];
 
+/** An example drop for the kit: opened an hour ago, closes in twelve days. Nothing here is read from the database. */
+const KIT_DROP: Drop = {
+  id: 0,
+  slug: "make-one-give-one",
+  title: "Make one, give one",
+  blurb: "Make one small gift by hand, with one other person.",
+  cornerKey: "crafts-making/paper-crafts",
+  targetMoments: 1,
+  opensAt: Date.parse("2026-11-25T00:00:00Z"),
+  closesAt: Date.parse("2026-12-07T04:59:00Z"),
+  maxEditions: null,
+  palette: ["#ff7ab6", "#ffd36e", "#7ff2c8", "#73aaff", "#c47bff"], // design-token-ignore: the drop default palette, as the database stores it
+  peopleIn: 12,
+  finished: 4,
+};
+const KIT_DROP_STATES: (MyDrop | null)[] = [null, { pursuitId: "kit", edition: null, stubId: null }, { pursuitId: "kit", edition: 5, stubId: 1 }];
+
 export function DevKit() {
   const [moods, setMoods] = useState<string[]>(["Move"]);
   const [who, setWho] = useState<"open" | "friends" | "solo">("open");
@@ -122,7 +148,6 @@ export function DevKit() {
   const [stubReveal, setStubReveal] = useState<StubFace | null>(null);
   const [big, setBig] = useState(false);
   const [pursuitSheet, setPursuitSheet] = useState(false);
-  const [confetti, setConfetti] = useState(0);
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-8 pb-24">
@@ -232,7 +257,28 @@ export function DevKit() {
             </PillButton>
           ))}
         </div>
-        {stubReveal && <StubReveal face={stubReveal} onDone={() => setStubReveal(null)} onPin={async () => null} />}
+        {stubReveal && <StubReveal face={stubReveal} onDone={() => setStubReveal(null)} onPin={async () => null} onShare={async () => void (await shareStub(stubReveal, "Maya"))} />}
+      </Section>
+
+      <Section title="The open drop on Home">
+        {KIT_DROP_STATES.map((mine, i) => (
+          <DropCard key={i} drop={KIT_DROP} mine={mine} joining={false} onJoin={async () => ({ pursuitId: null, error: null })} now={KIT_DROP.opensAt + 3_600_000} />
+        ))}
+      </Section>
+
+      <Section title="Week timeline">
+        <TimeGrid days={sampleWeek(Date.now())} now={Date.now()} filters={ALL_FILTERS} passes={[]} handlers={noopHandlers} />
+      </Section>
+
+      <Section title="Toasts">
+        <div className="flex flex-wrap gap-3">
+          <PillButton variant="outline" onClick={() => notify("Link copied")}>
+            Show a toast
+          </PillButton>
+          <PillButton variant="outline" onClick={() => announceChange("Plan cancelled", { undo: () => notify("Plan is back") })}>
+            Show an Undo toast
+          </PillButton>
+        </div>
       </Section>
 
       <Section title="Shared element">
@@ -278,11 +324,7 @@ export function DevKit() {
         />
         <div className="flex flex-wrap gap-3">
           <PillButton onClick={() => setPursuitSheet(true)}>Make it a Pursuit</PillButton>
-          <PillButton variant="outline" onClick={() => setConfetti((c) => c + 1)}>
-            Confetti
-          </PillButton>
         </div>
-        {confetti > 0 && <Confetti key={confetti} />}
         <MakeItAPursuitSheet open={pursuitSheet} onOpenChange={setPursuitSheet} corner={{ spaceSlug: "food-cooking", slug: "pasta", name: "Pasta" }} />
       </Section>
 

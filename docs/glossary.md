@@ -206,6 +206,31 @@ Replaces the Stub types in the row above (silver, ticket, with someone, session,
 | Your front row is full. Take one down first. | Error on a 4th pin |
 | That one has closed. / That one is full. | Errors when joining a drop after it closes / at its cap |
 
+### Drops in the app (proposed Nov 16, 2026, waiting for the founder's approval)
+
+The open drop leads Home, has its own page at `/drop/{link name}`, and that page is what a friend's link opens. Lower-case "drop" in running text; "Drop" only as the Stub's label.
+
+| Term | Meaning |
+|---|---|
+| Soosh drop | Also the small line over a drop's title on Home and on its page (the same words its Stub prints) |
+| I’m in | Join the drop. The same words as the reaction |
+| Log a Moment | The one next step once you are in: opens Log with your drop Pursuit filled in |
+| Bring someone | Share the drop's link. It carries one of your invites when you have one to give |
+| Share | On the reveal and on a finished drop: your Stub as a story image |
+| Closes {day, date, time} / Closed {day, date} | When the window ends, in New York time |
+| One Moment before it closes / {n} Moments before it closes | The drop's goal, with `plural()` |
+| {n} people in | How many joined, with `plural()`. A drop is the one place a count of people is shown. Left out at zero and when it cannot be read |
+| {n} Stubs kept | How many have finished so far, with `plural()`. Left out at zero. Never rounded or estimated |
+| You’re in. Do it, then log a Moment with a photo. | On the drop's page after joining |
+| Your Stub is on your Shelf. The last number is not known until it closes. | On the drop's page after finishing, while it is open |
+| {First name} wants to do this with you. | On the drop's page for someone who opened a friend's link, signed out |
+| Free, and it opens in your browser. | Under Sign up and Log in on the drop's page, signed out |
+| {Title}. Closes {day, date, time}. Do it with me. | The text sent with the link by Bring someone |
+| Kept by {first name} | Under the Stub on the story image |
+| Link copied / Couldn’t share the link. Try again. | Bring someone, where there is no share sheet / when it fails |
+| Saved to your downloads / Couldn’t make the image. Try again. | Share, where there is no share sheet / when it fails |
+| Soosh drops | The admin page, and its row in Settings. Admin-only words on it (Add a drop, Edit this drop, Link name, What to do, Goal, Opens, Closes, Not open yet, Open now, Closed, Open its page, No drops yet) are not shown to members |
+
 ## Pursuits
 
 ### Simplified workflow (approved by the owner, November 4, 2026)
@@ -304,7 +329,7 @@ In-app labels on the page still follow the glossary above: "Count me in", "Finis
 | See who's on Soosh. | Real Shelves heading |
 | Join Soosh. | Sign-up section heading, a neutral placeholder to be rewritten ("Soosh is invite-only." is retired) |
 | Create an account to get started. | Sign-up section line, a neutral placeholder to be rewritten |
-| Privacy Policy / Terms | Footer links. Contact, Instagram and TikTok appear once set in `src/app/config.ts` |
+| Privacy Policy / Terms | Footer links. Contact, Instagram, X and TikTok appear once set in `src/app/config.ts` |
 
 ## Core loop v1 (Oct 28, 2026)
 
@@ -387,7 +412,7 @@ Strings from `docs/design/core-loop/06`, `07`, `08` and `14`, added with PR 4.
 | Activity / Pick one | Retired (Nov 2, 2026). The Corner is now a chip in Counts toward (see Log a Moment: punch cards) |
 | Counts toward / Nothing | Retired as a row (Nov 2, 2026). Counts toward is now the optional chip row; the sheet behind its More keeps the title Counts toward |
 | With | Row listing the other people in the chosen Pursuit. Read only. Hidden when it is a Pursuit for one |
-| Details / Add | Row for tags, "This is something happening" and Where |
+| Details / Add | Retired (Nov 9, 2026). Tags are gone from Log; "This is something happening" and Where moved to the Something happening row |
 | Who sees this | Label of the picker: Group (only when the Moment counts toward a Pursuit with people), Followers, Everyone, Only you. The same four words are used on every screen |
 | People in your Pursuit can see this. / People who follow you can see this. / Anyone can find this in {Corner}. / Only you can see this. | The line under the picker |
 | Post / Keep it private | The one fixed button. Every row above it is optional with a default, so a photo posts in one tap. It reads Keep it private when Only you is picked |
@@ -638,21 +663,21 @@ The profile rebuild (`/you`, `/u/:username`). **Every row below is a new string,
 | Add when you’re usually free to get plan suggestions. · Not now | One-time prompt on Your planning while no availability is set |
 | GIFs can’t be added here. Choose a photo. | Shown when a GIF is picked for a Moment. Moments take photos only, because video and GIF files carry GPS and creation time the app can’t strip |
 | Your Moments show up here. | Caption under the first-run Moments grid. **Changed Oct 30, 2026:** it used to continue "Friends see the day and neighborhood, never the exact time." That line is held back until exact times are really private (`docs/tickets/posts-column-privacy.md`), because the old columns can still be read directly. Restore it when that ticket ships |
-| Visible to others at 7:42 pm | Owner-only label on a Moment inside its 2 hour delay |
+| Visible to others at 7:42 pm | Owner-only label on a Moment held with Post in 2 hours |
 | This profile is private. | Shown to a stranger on a private profile, with the name, the level name and Follow |
 | Add your neighborhood and a short bio | The link on your profile while both are empty |
 | Private profile | Settings > Profile switch: people who don’t follow you see only your name and level |
 
-### The 2 hour hold on new Moments
+### Post in 2 hours (opt-in hold)
 
-New, for approval. A new Moment is visible only to its owner for 2 hours (everywhere in the app, not only on the profile), unless the owner shares it now.
+Changed Nov 9, 2026 (founder): a new Moment is visible to others right away, like every other social app. Holding it is opt-in: "Post in 2 hours" keeps it visible only to its owner (everywhere in the app) until 2 hours after posting, so a Moment taken somewhere you still are shows up after you have left. Replaces the default 2 hour hold and its "Share now" switch. New wording, for approval.
 
 | Term | Meaning |
 |---|---|
-| Share now | Switch on Log a Moment, off by default, shown when anyone but you can see the Moment. Also the confirm button below |
-| Shows this Moment to others right away. | Helper text under Share now while it is on |
-| Others see it at {time}. | Helper text under Share now while it is off: when the hold ends (`formatTime`). New, for approval |
-| They see it at {time}. | Under the first line of Posted while the Moment is held. New, for approval |
+| Post in 2 hours | Switch on Log a Moment, off by default, shown when anyone but you can see the Moment |
+| Still there? Turn this on so others see it after you’ve left. | Helper text under Post in 2 hours while it is off |
+| Others see it at {time}, after you’ve left. | Helper text under Post in 2 hours while it is on: when the hold ends (`formatTime`) |
+| They see it at {time}. | Under the first line of Posted while the Moment is held |
 | Share now? | Title of the confirm that appears when you send a still-held Moment into a chat, or add it to a Space (Add from my Moments) |
 | Anyone who can see your Moments will see this one too. | Body of that confirm. Cancel, or a failed release, leaves the Moment held and shares nothing; Share now shows it to others, then sends it. A Space's hosts are told about an approval share only after the release |
 
@@ -662,8 +687,13 @@ New, for approval. Logging has no required step: tap Log, then Post. What a Mome
 
 | Term | Meaning |
 |---|---|
-| Counts toward · Optional | Label over the chip row on Log: up to 2 Pursuits (with a flag) then up to 3 Corners. Tapping the chip that is on clears it |
-| More | Last chip-row link: opens the Counts toward sheet (Pursuit, then Corner) |
+| Counts toward · Optional / More | Retired on Log (Nov 9, 2026): replaced by the Corner row. Still used on Posted (below) |
+| Corner / Add | Row on Log a Moment: where the Moment goes. Shows the picked Pursuit (with a flag) or Corner, else Add. Opens Add to a Corner. New, for approval |
+| Add to a Corner | Full-height sheet behind the Corner row: a search box, then Your Pursuits, Your Corners and All Corners as one scrolling list. A tap picks and closes. New, for approval |
+| Search Corners | Placeholder and label of its search box. New, for approval |
+| Your Pursuits / Your Corners / All Corners / Corners | Section headings in Add to a Corner ("Corners" while searching). New, for approval |
+| No Corner matches that. | Add to a Corner when a search finds nothing. New, for approval |
+| Something happening / Add / Added | Row on Log a Moment for an Activity (a time, and optionally a place, that people can join). A place is saved only for an Activity. New, for approval |
 | New: {title} | Replaces More while a new Pursuit is being named in that sheet |
 | Optional. A Pursuit, a Corner, or both. / Pursuit / Corner | The sheet's description and its two headings |
 | This makes {n} of {N} days in {Corner} | Line under the chips, with the holes, when the Moment would punch a Corner's card |
@@ -985,7 +1015,7 @@ A Corner page shows what people are making, finished or not, and lets you start 
 | Finished things, with the Moments that got them here. | The line under the Made it heading |
 | Finished {date} | On a Made it card, with the date from `dates.ts` |
 | Make your version | The tear-off strip on a wall card (not on your own Moment). Starts your own Pursuit inspired by that Moment. Different from Count me in, which leads to doing it together |
-| You started yours. | Replaces the strip once you have started your own because of that Moment. It only shows once your Moment is on the wall, which is about 2 hours after you post it (the 2 hour hold). Replaces "Yours is on Still making." (founder, Nov 8, 2026) |
+| You started yours. | Replaces the strip on the source card as soon as you start your own Pursuit because of that Moment. A Moment held with Post in 2 hours only delays your own card appearing on Still making, once you post a Moment to it. Replaces "Yours is on Still making." (founder, Nov 8, 2026) |
 | Finisher | On a Made it card, with the Stub icon, when the Pursuit's owner holds its Finisher Stub |
 | Started because of {Name} | On a card whose Pursuit started because of another person's Moment you may see, in the accent text colour at the small text size. Shown only when you can open that Moment |
 | {A} started because of this / {A} and {B} started because of this / {A}, {B} and others started because of this | On a card whose Moment other people started a Pursuit because of. Never a number |
@@ -996,6 +1026,85 @@ A Corner page shows what people are making, finished or not, and lets you start 
 | Share what you're making. | The one card when both walls are empty, with Log a Moment (opened in this Corner) and, under it, Do this with people (the existing Make it a Pursuit entry). Replaces "Nobody has shared here yet. Be the first." Nothing says "nobody here"; an empty wall has no panel |
 | Follow / Following | On a Corner page's hero. The existing words for following a Corner |
 | Love this / Count me in / Show more | Reused as they are. On a wall card neither shows a count |
+
+## Landing page v4 (founder request, Nov 8, 2026; new strings for approval)
+
+Asked for: a bigger Soosh, a real hook, the newest features on the page, and SEO and answer-engine
+wording. Supersedes the v3 hero, the Grab the Stub step and the On your own / With someone section.
+The complete wording is in `src/app/landing/copy.ts`; the crawler copy in `index.html` matches it
+(checked by `src/indexHtml.test.ts`). The walls on this page are labeled examples, never anyone's Moments.
+
+| String | Where |
+|---|---|
+| Hobby ideas and things to do with friends | Hero eyebrow and the start of the page title (search phrase). Replaces "Hobbies, activities & personal goals" |
+| Soosh: Do the thing. Bring a friend. Keep the Stub. | The h1: the wordmark, then the hook on three lines. "Keep the Stub" is a marketing invitation like v3's "Grab the Stub"; it changes no Stub rule |
+| Try Soosh | Header, hero, Walls and final entry. Reused from v2; replaces "Find my next step". Same destinations and gates |
+| Free to use. Works in your browser. | Under the hero button |
+| How Soosh works / Find something to try / Make a plan / Log a Moment / Keep the Stub | The four steps, moved up under the hero |
+| See what people are making, finished or not. | Walls section heading. Uses the approved wall strings (Still making, Made it, Make your version, Finisher, Passed along, Members see who's making what.) |
+| Example walls | Label over the editorial wall cards |
+| Join a Space / Your Shelf / You pick who sees it | The three feature cards |
+| Guides / Not sure what to try? Start with a guide. / See all hobby guides | Links to the static guides under `public/` |
+| Questions | FAQ heading. Replaces "Before you start". New questions: How do I find a new hobby?, What can I do with friends this week?, What is a Stub?, Is Soosh free?, Who can see what I post? |
+| Pick one thing. Do it this week. / Free to use. Go on your own or bring someone. | Final card |
+
+### Landing footer (founder, Nov 9, 2026)
+
+Rebuilt after the founder's reference screenshot. Website only. Wording is in `LANDING_COPY.footer`.
+
+| String | Where |
+|---|---|
+| Explore / How it works / Corners / Guides / Questions | Footer link column. Each scrolls to that landing section |
+| Who we are | Label over the hook line (reuses "Do the thing. Bring a friend. Keep the Stub.") |
+| Follow | Label over the X and Instagram icons (@onsoosh) |
+| Tell us what you wish Soosh did / I wish… / Send | The footer pill. "Wish" means an idea someone sends us for Soosh. Send opens the visitor's mail app addressed to `CONTACT_EMAIL` (info@onsoosh.com); nothing is stored |
+| © Soosh / Privacy Policy / Terms / Contact | Footer bottom row |
+
+## Home v3: your Corners, right now (founder request, Nov 8, 2026; new strings for approval)
+
+Home was a planner card, four suggestions, a Log a Moment card and a feed of people you follow that was
+empty for almost everyone (12 accounts, 4 following anyone, 1 Moment in 30 days on Nov 8). Home now
+reads from your Corners, which works at any size. Order: Best fit for you, Your week (one row), Still
+making, Happening this week, then From your people, or the bring-someone card while that is empty.
+More ways and the Log a Moment card are gone from Home (Discover, Corners and the Log button cover them).
+
+| String | Where |
+|---|---|
+| Still making in your Corners | Heading over the newest Still making cards from the Corners you follow. Under it, the wall's own line: Half-done, messy, in progress. New |
+| Still making on Soosh | The same heading when you follow no Corners: the cards come from the Corners of the newest public Moments. New |
+| Follow a few Corners to make this yours. | The line under "Still making on Soosh". New |
+| See all Corners | Link beside the heading, to /corners. Reused |
+| Happening this week | Event tickets in your Corners' Spaces for the next 7 days, else the open Spaces' events this week. Not shown with none. Reused from the Corner page |
+| Your week / Open | Now one row; its count line or "Add when you’re usually free" sits beside it (under it on phones). Still the phone's way into the Calendar. Reused |
+| Soosh is better with your people / Bring a friend and start your first Pursuit together. / Invite on WhatsApp / Find contacts | Shown in place of From your people while it is empty. Reused from the old empty Home |
+| Make your version | On each Still making card; opens the same sheet as on a Corner page. Reused |
+
+## Corners on Home and Discover (brief, Nov 10, 2026; headings approved by the founder, Nov 10, 2026)
+
+Home has one more row, directly under Your week: the Corners whose 3D world is switched on, as square
+still pictures of it (`cornerPicture`, `src/app/lib/cornerPicture.ts`), each with the Corner's name and
+its existing one line (`cornerAbout`). Everyone sees the same Corners: the ones a person follows come
+first, then their onboarding picks, then by affinity, then the rest (founder, Nov 10, 2026; the first
+version showed a person who followed Corners only those, which hid the 3D Corners from them).
+The same still is the Corner's picture in Corners new to you on Discover and, in a 16:9 cut, on `/corners`.
+Group pages and the related Corners strip on a Corner page keep photos (founder, Nov 10, 2026).
+Nothing else on either page changed. A person never reads a word for the 3D world itself here: these are
+Corners.
+
+| String | Where |
+|---|---|
+| Corners for you | Heading of the row, for everyone. Approved Nov 10, 2026 |
+| Your Corners | No longer a heading on Home (Nov 10, 2026). Still a section heading in Add to a Corner |
+| See all | Link beside the heading, to /corners. Reused |
+
+## Landing ribbon words (founder request, Nov 9, 2026)
+
+The ten words on the satin ribbon between the landing hero and the Corner carousel, in this order,
+with " · " between them: Sooshmaxxing, Hobbymaxxing, Timemaxxing, Weekendmaxxing, Friendmaxxing,
+Lifemaxxing, Stubmaxxing, Offlinemaxxing, Funmaxxing, Sidequestmaxxing. Double x, one word each,
+sentence case. Brand voice for the landing page only (the 2026-09 blueprint kept "hobbymaxxing" out
+of the hero but allowed it elsewhere); not for in-app labels. Source: `LANDING_COPY.maxxing` in
+`src/app/landing/copy.ts`.
 
 ## Retired terms
 
@@ -1010,6 +1119,13 @@ Never use these in UI copy.
 | That email and password didn’t match. | Oct 30, 2026 | That email and password don’t match. |
 | Not this | Nov 2, 2026 (the label changes in Stubby plan PR 3) | Not now |
 | What are you after? | Nov 2, 2026 (the Ask Stubby field label) | What are you in the mood for? |
+| Do this (on a Moment) | Nov 10, 2026 (One Moment, brief v2) | Nothing. Save is the one "I want this" on a Moment. "Do this with people" on a Corner page is unchanged |
+| Count me in / You’re in (on a Moment) | Nov 10, 2026 (One Moment, brief v2) | Nothing on a Moment. A Pursuit session keeps "I’m in" and "You’re in" on the Pursuit page |
+| Try {corner} / See {Corner} | Nov 10, 2026 (One Moment, brief v2) | The Corner’s name in the Moment’s meta line, which links to the Corner |
+| Make your version / You started yours. | Nov 10, 2026 (One Moment, brief v2) | Nothing on a wall card. Still on the public landing page until its line is rewritten (founder to approve) |
+| Start a Pursuit inspired by this / Start a Pursuit with {name}? / Ask {name} to make it together? | Nov 10, 2026 (One Moment, brief v2) | Nothing. Removed from every Moment |
+| Quick react | Nov 10, 2026 (One Moment, brief v2) | Nothing. A double tap on the photo loves it |
+| Hobby (the label on a Moment) / Share this Moment / Not part of a Pursuit | Nov 10, 2026 (One Moment, brief v2) | The meta line; Copy link in the Moment’s menu |
 | Free tonight? Ask Stubby. | Nov 2, 2026 (the dock was removed) | Stubby's greeting on the Calendar stage |
 | Keep, for making a plan at once | Nov 2, 2026 (the in-slot label changes in Stubby plan PR 3) | Make it a plan. Keep means only shortlist, in the deck |
 
@@ -1423,3 +1539,125 @@ On a Corner's page, a section of things to do from `data/corner_activities.csv` 
 
 In the composer, from "Try this": a small block above the thought shows the activity's title and its Moment prompt (content, no new label). The Moment saves the activity (`posts.activity_id`) and earns the normal Stub.
 
+
+## Corner room: Pottery (briefs of Nov 10, 2026; merged by the founder Nov 10, 2026)
+
+A Corner can have a room: a 3D place that is what the Corner looks like. Pottery is the only one so far. It is **the Pottery Corner, never "the studio"** (founder, Nov 10, 2026: no seventh name; a room is how a Corner looks, not a separate thing). For an approved member the Corner opens as its room. The same Corner as a list (the page every other Corner has) is one tap away and is what visitors, and devices that cannot draw the room, get.
+
+The room shows the same walls as the list: Still making is the drying rack, Made it is the shelves, and your own pieces are Your shelf. Every piece is a real Moment. The potters and the cat are characters, tagged "Character" wherever they speak, and are never counted or listed with people. No member or follower counts; a sign counts pieces.
+
+The room reuses, unchanged, the approved Corner walls strings (Walls, Still making, Made it, their two lines, Make your version, You started yours., Passed along, You?, Love this, Count me in, Log a Moment) and the Corner chat strings (Chat, Message the Corner).
+
+| String | Where | Status |
+|---|---|---|
+| Enter the Corner | The button on the room's entry screen, under the Corner's name. Replaces "Enter the studio" | New Nov 10, proposed |
+| Room | On the list, beside Follow, for members of a Corner that has a room: opens the room. Replaces the "Enter the studio" button | New Nov 10, proposed |
+| List | In the room's top bar: the same Corner as a list. Replaces "Leave the studio" | New Nov 10, proposed |
+| Back | Screen reader name of the arrow in the room's top bar | New Nov 10, proposed |
+| This device can't open the room, so here is the list. | Shown on the list when the browser cannot draw the room. Replaces "The studio can't open on this device, so here is the Corner page." | New Nov 10, proposed |
+| The wheel is spinning and three potters are at work. Come make something, finished or not. | Entry screen line | Merged Nov 10 |
+| Best with sound on. Drag to look around. | Under the entry button | Merged Nov 10 |
+| Your shelf | The viewer's own pieces: a sign in the room, a wooden tag on the shelf and a section of the panel | Merged Nov 10 |
+| {N} in progress | Under the Still making sign: how many Moments are on that wall. Not shown when the wall has more than the room fetched | Merged Nov 10 |
+| {N} finished | Under the Made it sign, same rule | Merged Nov 10 |
+| {N} piece / {N} pieces | Under the Your shelf sign, through `plural()` | Merged Nov 10 |
+| Empty for now | Under the Your shelf sign when the viewer has no Moments in the Corner | Merged Nov 10 |
+| Nothing yet. Log a Moment and your piece appears in the Corner: on the drying rack while you're still making it, on your shelf once it's done. | Your shelf, when empty. "in the studio" became "in the Corner" | Changed Nov 10, proposed |
+| Finished pieces sit on your shelf. Pieces in progress dry on the rack. | Your shelf, when it has pieces | Merged Nov 10 |
+| Tap a sign to see who's still making, who made it, and your own shelf. | The one-time hint under the first sign | Merged Nov 10 |
+| Got it | Closes the hint | Merged Nov 10 |
+| Character | The tag on anything a potter or the cat says | Merged Nov 10 |
+| Time of day | Screen reader name of the four choices below | Merged Nov 10 |
+| Morning / Golden hour / Night rain / My clock | The light in the room. My clock follows the viewer's own hour and is the default | Merged Nov 10 |
+| Sound on / Sound off | Top bar, and (founder, Nov 10, 2026) a small button on the entry screen beside "Best with sound on. Drag to look around.", so sound can be turned off before going in. One setting: the two buttons always agree. Nothing plays before Enter either way | Merged Nov 10 |
+| Music on / Music off | Top bar | Merged Nov 10 |
+| The Pottery Corner as a 3D room. Drag to look around. Everything in it is also in the Walls panel. | Screen reader description of the canvas | Changed Nov 10, proposed |
+
+What the characters say (each shown with the Character tag). Meera: "Oh hi! Grab a stool, the wheel's warm." / "Centre first. Everything else follows." / "Slow hands, fast wheel." / "Wet your hands again. Trust me." / "Ha. Collapsed. Again! Third time today." Sid: "Wedge out the air bubbles first." / "Mine looked like a potato too. Keep going." / "You showed up. That's the hard part." Lena: "Nobody's first bowl is round." / "Glaze day is the best day." / "Dip, count to three, lift." Biscuit, the cat: "(Biscuit the cat is asleep. Purring.)"
+
+Retired on Nov 10, 2026 (the room is the Corner): "Enter the studio", "The Pottery studio", "Leave the studio", "The studio can't open on this device, so here is the Corner page.", and "studio" in any string a person reads.
+
+Wording from the first brief that is **not used**, because an approved string already covers it: "Tear off · make your version" (Make your version), "I'm in" (Count me in), "Keep going" as a reaction (retired; see `docs/moment-card-and-reactions-spec.md`), "Half-done, messy, in progress. The good part." (Half-done, messy, in progress.), "{N} here now" (the Corner chat's own presence line, which names up to three people).
+
+## Corner rooms: Gardening, Reading and Board games (founder, Nov 10, 2026)
+
+Gardening, Reading and Board games open as rooms, like Pottery. Each is **the Corner**, never a place with a name of its own: no "the garden", "the reading room" or "the game café" as a place (founder, Nov 10, 2026). Objects keep their names: seedling stand, reading cart, learning cart, your shelf. The button on every entry screen is **Enter the Corner**. Every string every room shares (Room, List, Your shelf, Empty for now, Got it, Character, the lights, Sound and Music) is the Pottery room's, unchanged.
+
+**Pottery's second character is Sid** (founder, Nov 10, 2026; was Arjun). His lines are unchanged.
+
+**The name label.** Hovering a character shows their name with the Character tag and nothing else. Tapping one shows their name, the tag and one of their lines, as before.
+
+Wall names are in "Corner rooms: wall labels" below. The words under a sign count pieces, never people.
+
+| String | Where | Status |
+|---|---|---|
+| {N} growing / {N} in bloom or picked | Gardening, under the Still growing and Made it signs | Proposed Nov 10 |
+| {N} open / {N} finished | Reading, under the Still reading and Read it signs | Proposed Nov 10 |
+| {N} learning / {N} played | Board games, under the Still learning and Played it signs | Proposed Nov 10 |
+| The greenhouse doors are open to the vegetable patch, someone's watering the big fern, and the seedling stand is full. Come grow something, sprouted or not. | Gardening entry screen. The reference began "Golden hour."; dropped, because the light follows the viewer's clock | Proposed Nov 10 |
+| The fire's lit, the shelves go up to the ceiling, and three readers are lost in their books. Pull up a chair, halfway through or just starting. | Reading entry screen | Proposed Nov 10 |
+| Dice are rolling, someone's thinking far too hard, and the shelves are full of games. Sit down and learn one, or play an old favourite. | Board games entry screen | Proposed Nov 10 |
+| Nothing yet. Log a Moment and your plant appears in the Corner: on the seedling stand while it's growing, on your shelf once it blooms or you pick something. | Gardening, Your shelf when empty | Proposed Nov 10 |
+| Plants that made it sit on your shelf. Ones still growing wait on the stand. | Gardening, Your shelf with pieces | Proposed Nov 10 |
+| Nothing yet. Log a Moment and your book appears in the Corner: open on the reading cart while you're reading it, on your shelf once you finish. | Reading, Your shelf when empty | Proposed Nov 10 |
+| Finished books stand on your shelf. Ones you're still reading lie open on the cart. | Reading, Your shelf with pieces | Proposed Nov 10 |
+| Nothing yet. Log a Moment and your game appears in the Corner: open on the learning cart while you're learning it, on your shelf once you've played it properly. | Board games, Your shelf when empty | Proposed Nov 10 |
+| Games you've played stand on your shelf. Ones you're learning sit open on the cart. | Board games, Your shelf with pieces | Proposed Nov 10 |
+| Tap a sign to see who's still growing, who made it, and your own shelf. | Gardening, the one-time hint | Proposed Nov 10 |
+| Tap a sign to see who's still reading, who read it, and your own shelf. | Reading, the one-time hint | Proposed Nov 10 |
+| Tap a sign to see who's still learning, who played it, and your own shelf. | Board games, the one-time hint | Proposed Nov 10 |
+| The Gardening Corner as a 3D room. Drag to look around. Everything in it is also in the Walls panel. | Screen reader description of the canvas. The same sentence for Reading and Board games, with the Corner's name | Proposed Nov 10 |
+
+What the characters say (each shown with the Character tag). Proposed Nov 10.
+
+Gardening. Rosa: "Hi! Mind the hose, everything else is fair game." / "Water the soil, not the leaves." / "Most plants want less water than you think." / "Talk to them. It can't hurt." Kofi: "Firm the soil, don't pack it." / "Hold them by the leaf, never the stem." / "Every gardener kills a few. Keep going." Noor: "Look, the first tomato is turning red." / "Weeding is basically meditation." / "Plant a few extra. Snails eat some." Ade: "Sun on your back, hands in the soil. Best feeling." / "The sunflowers were one seed each. One!" / "Outside beds forgive a lot. Just start." Pip, the cat: "(Pip is asleep in a patch of sun.)"
+
+Reading. Hana: "Oh, hello. The armchair by the fire is free." / "Just one more chapter." / "Abandoning a book is allowed, you know." / "Read the first page out loud. It helps." Ellie: "Rain is the best reading weather." / "I keep a pencil for lines I love." / "Ten pages counts. It really does." Omar: "I write one line about every book." / "Libraries are the best free thing there is." / "Swap a book with a friend. It's a gift that comes back." Moth, the cat: "(Moth is asleep on the rug, very much not reading.)"
+
+Board games. Theo: "Come on, double six." / "Rule one: whoever explains the rules goes first." / "Losing is how you learn the good games." Mira: "Hi! We're mid-game, but there's always room for one more." / "Your turn. Take your time. Not that much time." / "First game is always a practice game." / "Read the rules out loud together. It's faster." Sol: "Hmm. Hmm. Hmm." / "I'm not losing, I'm strategising." / "Short games first. Big ones once you're hooked." / "Yes! Did you see that?" Meeple, the cat: "(Meeple is asleep and has knocked over a pawn.)"
+
+Not used from the reference configs, because they name a place or belong to a later step: "Step into the garden", "Step into the reading room", "Pull up a chair" (Enter the Corner); the pet labels "Greenhouse cat", "Reading-room cat", "Café cat" (every character, pets included, carries the Character tag); and the composer, toast, Stubby, station, board and Pursuit strings, which wait for the step that ships them.
+
+## Corner rooms: wall labels (founder, Nov 10, 2026)
+
+A Corner with a room may name its two walls itself. Nothing else about a wall changes: a Moment is on the finished wall when its Pursuit is finished, and on the in-progress wall otherwise. A Corner without a room says Still making and Made it. The labels are in `src/app/lib/cornerWallLabels.ts` and are used wherever the wall is named for that Corner: the list's panels and phone control, the room's signs and panel, and Log a Moment. All four Corners have their rooms, so all four show their labels.
+
+| String | Where | Status |
+|---|---|---|
+| Still making | Pottery, in progress. Unchanged | Approved |
+| Made it | Pottery and Gardening, finished. Unchanged for Pottery | Approved Nov 10 |
+| Still growing | Gardening, in progress | Approved Nov 10 |
+| Still reading | Reading, in progress | Approved Nov 10 |
+| Read it | Reading, finished. Not "Finished": a card on the wall already says Finished {date} | Approved Nov 10 |
+| Still learning | Board games, in progress | Approved Nov 10 |
+| Played it | Board games, finished | Approved Nov 10 |
+
+Log a Moment, on a Corner that has a room, asks whether the Moment is in progress or finished, as a two-way choice under the Corner row that uses the Corner's two labels (in progress is picked to start). It is asked only for a Moment other people will see, and not for a group's Pursuit. Choosing the finished label finishes the Pursuit the Moment counts toward. With no Pursuit, it makes one that is finished from the start, titled with the first line of the Moment (60 characters at most, cut at a word with …) or the Corner's name when nothing was written; that Pursuit is never active, so it is not in any list of Pursuits in progress, and it is shared only when the Moment is for everyone. Undo takes it back with the Moment.
+
+| String | Where | Status |
+|---|---|---|
+| How far along | Screen reader name of the two-way choice in Log a Moment. Never shown | Approved Nov 10 |
+
+## One Moment, everywhere (brief v2, founder, Nov 10, 2026)
+
+A Moment is drawn by one set of parts (`src/app/components/moment/`) on every surface: Home, Discover, Spaces, Corner walls, Pursuit pages, profiles and the Moment itself. It has no action button. Save is the one "I want this". This section replaces what earlier sections say about buttons on a Moment ("Count me in", "See {Corner}", "Try {corner}", "Make your version"): those are retired above.
+
+| String | Where | Status |
+|---|---|---|
+| {Corner} · {place} · {when} | The one meta line under the maker’s name. The Corner’s name links to the Corner. {when} is the short form from `dates.ts`; a session that has not happened yet shows its day and time. Never a group name | Brief v2 |
+| Follow / Follow back / Requested | In a Moment’s header when it is not yours and you do not follow them yet. Requested stays, disabled | Reused |
+| More | Accessible name of the ⋯ button on a Moment and of its menu. Never shown | Reused (the rail’s More) |
+| Love this / Loved | Accessible name of the heart. Loved once you have | Reused |
+| Thoughts | Accessible name of the speech bubble, and the heading above a Moment’s thoughts. Opens the Moment at its thoughts | Reused |
+| Send to | Accessible name of the paper plane, and the title of its dialog. Hidden for an Only you Moment | Reused |
+| Share | Button in Send to that opens the phone’s share sheet, where there is one | Reused |
+| Save / Saved | Accessible name of the bookmark. Saved while it is, and the toast the first time someone saves on a device | Reused |
+| Love this, {n} / Thoughts, {n} / Saved, {n} | Accessible names on your own Moment, where each icon carries its count. Nobody else sees a number | Brief v2 |
+| more | After two lines of caption. Opens the rest in place. Lower case, as it continues the sentence | **New, for approval** |
+| See thoughts | Under the caption when the Moment has any. Opens the Moment at its thoughts | **New, for approval** |
+| Message {name} about this / Copy link / Report | The menu on someone else’s Moment, in this order | Reused |
+| Add details / Add to Pursuit / Move to another Pursuit / Change who sees this / Copy link / Delete | The menu on your own Moment, in this order | Reused |
+| Link copied | Toast after Copy link | Reused |
+| Everyone / Followers / Only you | At the end of the meta line on your own Moment, with its icon. Opens Change who sees this | Reused |
+| What you wrote / Replace photo | Fields in Add details when it is opened from a Moment’s menu (they were in the Moment’s old Edit form) | Reused |
+| Open {name}’s Moment | Accessible name of a grid tile. Never shown | Brief v2 |

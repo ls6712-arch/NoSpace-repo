@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
+import { WorldBackdrop } from "../components/WorldBackdrop";
 import { useAuth } from "../context/AuthContext";
 import { Header } from "../components/Header";
 import { SideRail } from "../components/nav/SideRail";
@@ -9,6 +10,9 @@ import { CartDrawer } from "../components/CartDrawer";
 import { BadgeUnlockToast } from "../components/BadgeUnlockToast";
 import { AccountPrompts } from "../components/AccountPrompts";
 import { BottomTabBar } from "../components/BottomTabBar";
+import { BackChevron } from "../components/nav/BackChevron";
+import { BackChevronProvider } from "../components/nav/BackChevronContext";
+import { useRouteHandle } from "../lib/routeHandle";
 import { PreviewBanner } from "../components/PreviewBanner";
 import { NetworkBanner } from "../components/NetworkBanner";
 import { AccountStatusBanner } from "../components/AccountStatusBanner";
@@ -81,6 +85,9 @@ const HANDLES_SIGNED_OUT_ITSELF = (pathname: string) =>
   // Step 2's own arrival link — same reasoning as /join/ above: this is
   // exactly how someone not on Sushii yet is meant to get here.
   pathname.startsWith("/i/") ||
+  // A drop's own page is what a friend's link opens: it shows the drop first
+  // and asks for an account only when they tap Sign up.
+  pathname.startsWith("/drop/") ||
   // The Soosh onboarding starts before there is an account (welcome, sign up,
   // code); it keeps a signed-in visitor past the pre-account screens itself.
   (sooshOnboardingEnabled && pathname === "/onboarding") ||
@@ -88,8 +95,19 @@ const HANDLES_SIGNED_OUT_ITSELF = (pathname: string) =>
   (import.meta.env.DEV && pathname === "/dev/kit");
 
 export function Root() {
+  return (
+    <BackChevronProvider>
+      <RootShell />
+    </BackChevronProvider>
+  );
+}
+
+function RootShell() {
   const { user, profile, loading, isConfigured } = useAuth();
   const location = useLocation();
+  // Every pushed page gets the one back chevron, drawn here; pages never draw their own (see BackChevron.tsx).
+  const handle = useRouteHandle().handle;
+  const showBack = handle?.kind === "page" && !handle.legacyBack;
   useTruncationReveal();
   useScrollMemory();
   const mainRef = useRef<HTMLElement>(null);
@@ -211,11 +229,13 @@ export function Root() {
   if ((!user && location.pathname === "/") || location.pathname === "/onboarding" || location.pathname === "/reset-password" || (sooshOnboardingEnabled && location.pathname === "/login") || /^\/pursuit\/[^/]+\/recap$/.test(location.pathname)) {
     return (
       <div className="min-h-viewport">
+        <WorldBackdrop />
         <NavProgress active={slowNavigation} />
         <PreviewBanner />
         <NetworkBanner />
         <AccountStatusBanner />
-        <main>
+        <main className="relative">
+          {showBack && <BackChevron />}
           <Outlet />
         </main>
         <SignUpReturnEffect />
@@ -231,6 +251,7 @@ export function Root() {
 
   return (
     <div className="min-h-viewport">
+      <WorldBackdrop />
       <NavProgress active={slowNavigation} />
       {rail && <SkipLink />}
       {rail && <SideRail />}
@@ -240,7 +261,8 @@ export function Root() {
         <AccountStatusBanner />
       </div>
       <Header hideWithRail={rail} />
-      <main ref={mainRef} id="main-content" tabIndex={-1} className={`outline-none ${railPad}`}>
+      <main ref={mainRef} id="main-content" tabIndex={-1} className={`relative outline-none ${railPad}`}>
+        {showBack && <BackChevron rail={rail} />}
         {under18 && !stubbyAccountMayOpen(location.pathname) ? <Under18Screen /> : stubbyAccount && !stubbyAccountMayOpen(location.pathname) ? <FinishSettingUp /> : <Outlet />}
       </main>
       <SignUpReturnEffect />

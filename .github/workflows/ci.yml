@@ -5,9 +5,19 @@ on:
   push:
     branches: [main, staging]
 
+# A new push to a pull request stops the run for the push before it: only the newest commit's result is
+# ever read, and each run costs Actions minutes. Runs on main and staging are never cancelled, because
+# every merge there is a deploy and each one needs its own result.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    # Every job has a time limit a little over twice what it normally takes, so a hung run cannot spend
+    # the month's Actions minutes (they ran out on Nov 10, 2026).
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +64,7 @@ jobs:
   # deploy will be needed after merging.
   stubby-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,14 +78,21 @@ jobs:
             node scripts/check-stubby-deploy.ts --warn
           fi
 
-  # The four iOS sizes in WebKit (iPhone SE, iPhone 15, iPad 768, iPad Pro 834):
+  # The smallest iOS size in WebKit (iPhone SE):
   # layout, contrast, touch targets, no focused input under 16px (iOS zoom),
   # safe-area padding on the bottom tab bar. Non-blocking until it has been green
   # on a few runs; then remove continue-on-error and make it required.
+  #
+  # Cost: with four device sizes this job ran 67 minutes, about 68 of the 78 minutes a CI run used, on every
+  # pull request and again on every merge. It now runs only on pushes to main and staging, on the smallest
+  # phone (the size that breaks layouts first), with a time limit. The other sizes are still one command:
+  #   node scripts/visual/run.ts --profiles --only "iPhone 15,iPad" --strict
   visual-webkit:
+    if: github.event_name == 'push'
     # Playwright 1.56 has no browser build for ubuntu-latest (26.04), so pin 24.04.
     runs-on: ubuntu-24.04
     continue-on-error: true
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -84,10 +102,14 @@ jobs:
       - run: npm ci
       - run: npx playwright-core install --with-deps webkit
       - name: Device profiles (iOS sizes, WebKit)
-        run: node scripts/visual/run.ts --profiles --only "iPhone SE,iPhone 15,iPad" --strict --out visual-out
+        run: node scripts/visual/run.ts --profiles --only "iPhone SE" --strict --out visual-out
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
+          # Kept 7 days, not the default 90: these are for looking at a recent run. A refused upload
+          # (the Actions storage quota was hit on Nov 10, 2026) does not fail a job whose tests passed.
+          retention-days: 7
           name: visual-webkit
           path: visual-out
           if-no-files-found: ignore
@@ -97,6 +119,7 @@ jobs:
   # sign-up (mocked), back in the same chat with the blocked ask sent.
   e2e-guest-stubby:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -116,14 +139,18 @@ jobs:
         run: npm run e2e:discover-library -- --out discover-library-e2e-out
       - uses: actions/upload-artifact@v4
         if: failure()
+        continue-on-error: true
         with:
+          retention-days: 7
           name: e2e-guest-stubby
           path: e2e-guest-stubby-failure.png
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
+          retention-days: 7
           name: landing-browser-evidence
           path: |
             landing-e2e-out
@@ -138,6 +165,7 @@ jobs:
   # Supabase branch, never production). The script always rolls back.
   db-access:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       DB_URL: ${{ secrets.STAGING_DB_URL }}
     steps:

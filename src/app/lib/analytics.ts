@@ -15,7 +15,7 @@ export type SignUpTrigger = "inline_card" | "feature_gate" | "limit" | "header";
 export type SignUpMethod = "google" | "apple" | "email";
 
 export type AnalyticsEvent =
-  | { name: "landing_action_clicked"; action: "ask" | "signup" | "corner" | "pursuit"; placement: "header" | "hero" | "example" | "corner" | "pursuit" | "footer"; hasExample?: boolean }
+  | { name: "landing_action_clicked"; action: "ask" | "signup" | "corner" | "pursuit"; placement: "header" | "hero" | "example" | "corner" | "carousel" | "pursuit" | "walls" | "footer"; hasExample?: boolean }
   | { name: "pursuits_in_progress_viewed"; count: number }
   | { name: "pursuits_in_progress_item_tapped"; pursuitId: string }
   | { name: "pursuits_in_progress_see_all_tapped"; count: number }
@@ -24,6 +24,7 @@ export type AnalyticsEvent =
   | { name: "pursuit_share_native_sheet_opened"; pursuitId: string }
   | { name: "discover_for_you_personalized"; signalCount: number }
   | { name: "moment_double_tap_loved"; postId: number }
+  | { name: "moment_saved"; postId: number }
   | { name: "moment_quick_react_opened"; postId: number }
   | { name: "home_suggestion_shown"; kind: string; position: number }
   | { name: "home_suggestion_opened"; kind: string; position: number }
@@ -32,8 +33,8 @@ export type AnalyticsEvent =
   | { name: "home_suggestion_logged"; kind: string; position: number }
   | { name: "home_suggestion_invite"; kind: string; position: number }
   | { name: "home_suggestion_dismissed"; kind: string; position: number }
-  | { name: "calendar_opened"; view: "day" | "week" | "month" | "list" }
-  | { name: "calendar_view_changed"; view: "day" | "week" | "month" | "list" }
+  | { name: "calendar_opened"; view: "day" | "week" | "month" | "year" | "list" }
+  | { name: "calendar_view_changed"; view: "day" | "week" | "month" | "year" | "list" }
   | { name: "calendar_filter_changed"; row: string; on: boolean }
   | { name: "calendar_slot_tapped"; kind: "empty" | "plan" | "free" | "block" | "stub" }
   | { name: "plan_created_from_calendar" }

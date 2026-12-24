@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Check, Lock, Sparkle } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -12,9 +12,11 @@ import { ImageWithFallback } from "../components/ImageWithFallback";
 import { HorizontalRow } from "../components/HorizontalRow";
 import { CornerCard } from "../components/corners/CornerCard";
 import { PressLink } from "../components/common/PressLink";
-import { MomentDetail } from "../components/MomentDetail";
+import { MomentDetail } from "../components/moment/MomentDetail";
 import { PursuitDialog } from "../components/PursuitDialog";
 import { CornerWalls } from "../components/corners/CornerWalls";
+import { CornerChat } from "../components/corners/CornerChat";
+import { CHAT_COPY, cornerTabs, resolveTab, type CornerTab } from "../lib/cornerChat";
 import { WALL_COPY } from "../components/corners/WallCard";
 import { seedFromCard, type Chain, type WallCard } from "../lib/cornerWalls";
 import { POST_COLUMNS, rowToPost } from "../context/ContentContext";
@@ -29,6 +31,8 @@ import { hasHobbyPhoto } from "../data/hobbyPhotos";
 import { cornerKey, homeCornersIn } from "../data/homeCorners";
 import { cornerGuide } from "../data/cornerGuides";
 import { cornerStyle } from "../lib/categoryStyle";
+import { rememberCornerCategory } from "../lib/cornerParent";
+import { useBackChevronVariant } from "../components/nav/BackChevronContext";
 import { cornerPhotoTransitionName } from "../components/discover/HeroCard";
 import { AvatarStack } from "../components/ui/AvatarStack";
 import { PillButton } from "../components/ui/PillButton";
@@ -47,6 +51,7 @@ import { cancelRsvp, requestOrJoinSpace, rsvpToEvent } from "../lib/spaces";
 import { tieNumbers } from "../lib/typography";
 import { CornerStarterContent } from "../components/corners/CornerStarterContent";
 import { CornerActivities } from "../components/corners/CornerActivities";
+import { WORLD_COPY, cornerWorld, opensAsRoom, readWorldPrefs, roomUnavailable, setRoomUnavailable, writeWorldPrefs } from "../world/cornerWorlds";
 
 /**
  * A single Corner (/corners/:slug), open to signed-out and not-yet-approved
@@ -55,7 +60,7 @@ import { CornerActivities } from "../components/corners/CornerActivities";
  * members see who's going.
  * Top to bottom: the hero (the Corner's photo, its name, a line with its category as a link, its length
  * and place, and Follow), who is into it, then two tabs. Walls (members' default): Still making and
- * Made it, each card with a Make your version tear-off, then Passed along. Your first time (the default
+ * Made it, each card the same Moment as in the feed, then Passed along. Your first time (the default
  * for visitors): How to start beside Why it's worth it, What you'll need, starter activities, Spaces in
  * the Corner and more Corners like it, then Create a Space.
  * Events are not shown on this page (founder, Nov 7, 2026); their code is untouched.
@@ -67,7 +72,7 @@ import { CornerActivities } from "../components/corners/CornerActivities";
 /** Founder, Nov 7, 2026: events are not part of Soosh. Hidden here only; nothing behind them is removed. */
 const SHOW_EVENTS = false;
 
-type Tab = "walls" | "first";
+type Tab = CornerTab;
 const initials = (name: string) => name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
 type Person = { id: string; name: string; avatarUrl?: string; username?: string };
@@ -107,10 +112,56 @@ export function CornerDetail() {
       </div>
     );
   }
-  return <CornerBody key={corner.slug} corner={corner} />;
+  return <CornerFace key={corner.slug} corner={corner} />;
 }
 
-function CornerBody({ corner }: { corner: CornerModel }) {
+// The room is fetched only when a Corner that has one opens as it.
+const CornerRoom = lazy(() => import("./CornerWorld").then((m) => ({ default: m.CornerRoom })));
+
+/**
+ * One Corner, two ways to see it. A Corner with a room (src/app/world/cornerWorlds.ts) opens as the room for
+ * an approved member; the list below is one tap away and remembered. Everyone else, every Corner without a
+ * room, and a device that cannot draw the room get the list.
+ */
+function CornerFace({ corner }: { corner: CornerModel }) {
+  const { user, profile, loading } = useAuth();
+  const def = cornerWorld(corner.spaceSlug, corner.slug);
+  const member = !!user && profile?.access !== "pending";
+  // What the person picks while this Corner is open. Until they pick, what they chose last time.
+  const [picked, setPicked] = useState<"room" | "list" | null>(null);
+  const [unavailable, setUnavailable] = useState(roomUnavailable);
+  const remembered = user ? readWorldPrefs(user.id).view : "room";
+  const choose = (view: "room" | "list") => {
+    if (user) writeWorldPrefs(user.id, { ...readWorldPrefs(user.id), view });
+    if (view === "room") {
+      setRoomUnavailable(false);
+      setUnavailable(false);
+    }
+    setPicked(view);
+  };
+  // Who is looking is not known yet: wait, so a member is not shown the list for a moment first.
+  if (def && loading) return null;
+  if (def && user && opensAsRoom({ hasRoom: true, member, view: picked ?? remembered, unavailable })) {
+    return (
+      <Suspense fallback={null}>
+        <CornerRoom
+          corner={corner}
+          def={def}
+          userId={user.id}
+          onList={() => choose("list")}
+          onUnavailable={() => {
+            setRoomUnavailable(true);
+            setUnavailable(true);
+          }}
+        />
+      </Suspense>
+    );
+  }
+  return <CornerBody corner={corner} onRoom={def && member ? () => choose("room") : undefined} />;
+}
+
+function CornerBody({ corner, onRoom }: { corner: CornerModel; onRoom?: () => void }) {
+  useBackChevronVariant("onMedia");
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const { publicFeed, myPosts } = useContent();
@@ -165,7 +216,8 @@ function CornerBody({ corner }: { corner: CornerModel }) {
   }, [section]);
   const doWithPeople = () => (restricted ? navigate(`/login?redirect=${here}`) : setSheetOpen(true));
   const goTo = (path: string) => (restricted ? navigate(`/login?redirect=${encodeURIComponent(path)}`) : navigate(path));
-  const tab: Tab = chosenTab === "auto" ? (restricted ? "first" : "walls") : chosenTab;
+  // Chat is for approved members: a remembered "chat" never shows to a visitor.
+  const tab: Tab = resolveTab(chosenTab, restricted);
   const followKey = cornerFollowKey(corner.spaceSlug, corner.slug);
   const following = social.followedHobbies.includes(followKey);
   const toggleFollow = () => (user ? void social.toggleHobbyFollow(followKey, corner.name) : signIn());
@@ -179,11 +231,6 @@ function CornerBody({ corner }: { corner: CornerModel }) {
     if (!data) return;
     const post = rowToPost(data, card.authorName);
     setOpenPost(resolvePostMedia(post, await signMomentPaths(post.mediaPaths ?? [])));
-  }
-  // Make your version: your own Pursuit, started because of this Moment.
-  function makeFromCard(card: WallCard) {
-    setSeed(seedFromCard(card, corner));
-    setMakeOpen(true);
   }
   // The dashed You? on a chain starts from the chain's newest Moment.
   async function makeFromChain(chain: Chain) {
@@ -289,6 +336,8 @@ function CornerBody({ corner }: { corner: CornerModel }) {
   const week = live ? thisWeek(events) : [];
   const photo = cornerPhotoCredit(corner.slug);
   const category = CORNER_CATEGORIES.find((c) => c.slug === corner.categorySlug);
+  // Back from a shared link goes to this group (see cornerParent.ts).
+  rememberCornerCategory(corner.slug, category?.slug);
   // "90 min · At home · Good with a friend": the length and place, and a note when it suits company.
   const together = cornerGuide(corner.spaceSlug, corner.slug)?.together;
   const metaLine = [corner.meta, together && together !== "solo" ? "Good with a friend" : ""].filter(Boolean).join(" · ");
@@ -368,22 +417,29 @@ function CornerBody({ corner }: { corner: CornerModel }) {
           <div className="bg-hero-fade pointer-events-none absolute inset-0" aria-hidden="true" />
         </div>
         <div className={`${PAGE_X} relative flex flex-1 flex-col pb-5 pt-3`}>
-          <Link to={category ? `/browse/${category.slug}` : "/corners"} className="inline-flex min-h-11 items-center self-start text-small hover:underline">
-            {category ? `← ${category.name}` : "← Corners"}
-          </Link>
+          {/* The shell's chevron floats here; the group is a link in the meta line below. */}
+          <div className="min-h-11" aria-hidden="true" />
           <div className="mt-auto flex flex-col items-start gap-1">
             <h1 className="max-w-2xl text-display">
               {corner.name}
             </h1>
             {metaLine && <p className="text-body text-on-media/90">{metaLine}</p>}
-            <button
-              type="button"
-              onClick={toggleFollow}
-              aria-pressed={following}
-              className="mt-2 inline-flex min-h-11 items-center rounded-full border border-current px-5 text-small font-semibold"
-            >
-              {following ? "Following" : "Follow"}
-            </button>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleFollow}
+                aria-pressed={following}
+                className="inline-flex min-h-11 items-center rounded-full border border-current px-5 text-small font-semibold"
+              >
+                {following ? "Following" : "Follow"}
+              </button>
+              {/* Back to the Corner as a room, where it has one. Members only: the room shows the walls. */}
+              {onRoom && (
+                <button type="button" onClick={onRoom} className="inline-flex min-h-11 items-center rounded-full border border-current px-5 text-small font-semibold">
+                  {WORLD_COPY.room}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -431,7 +487,7 @@ function CornerBody({ corner }: { corner: CornerModel }) {
 
         {/* Walls · Your first time. Remembered through Back. */}
         <div role="tablist" aria-label="Corner" className="mb-6 flex gap-6 border-b border-border">
-          {([["walls", WALL_COPY.walls], ["first", "Your first time"]] as const).map(([id, label]) => (
+          {cornerTabs(restricted).map((id) => [id, { walls: WALL_COPY.walls, chat: CHAT_COPY.tab, first: "Your first time" }[id]] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"
@@ -453,11 +509,17 @@ function CornerBody({ corner }: { corner: CornerModel }) {
               corner={corner}
               restricted={restricted}
               onOpenMoment={(c) => void openCard(c)}
-              onMake={makeFromCard}
               onMakeFromChain={(c) => void makeFromChain(c)}
               onLogMoment={() => goTo(`/create?${cornerParams}`)}
               onDoWithPeople={doWithPeople}
+              chat={restricted ? undefined : <CornerChat corner={corner} compact />}
             />
+          </div>
+        )}
+
+        {tab === "chat" && !restricted && (
+          <div role="tabpanel" id="corner-panel-chat" aria-labelledby="corner-tab-chat">
+            <CornerChat corner={corner} />
           </div>
         )}
 
@@ -585,7 +647,8 @@ function CornerBody({ corner }: { corner: CornerModel }) {
       </div>
 
       {/* The one primary action; the other two are small links under it. Sits above the tab bar on a phone. */}
-      <div className="fixed inset-x-0 bottom-[calc(72px+var(--safe-bottom))] z-30 border-t border-border bg-background desk:bottom-0">
+      {/* Not on the Chat tab: there the chat fills the screen down to the tab bar. */}
+      <div className={`${tab === "chat" ? "max-desk:hidden" : ""} fixed inset-x-0 bottom-[calc(72px+var(--safe-bottom))] z-30 border-t border-border bg-background desk:bottom-0`}>
         <div className="mx-auto w-full max-w-[calc(1040px+2rem)] tab:max-w-[calc(1040px+3rem)] desk:max-w-[calc(1040px+4rem)] px-4 tab:px-6 desk:px-8 flex flex-col items-center gap-1 pt-3 pb-2">
           <PillButton className="w-full" onClick={doWithPeople}>
             Do this with people
